@@ -317,7 +317,7 @@ test: $(PROGRAM)
 dist: $(PROGRAM)
 	     cp dist.apple2/bootable.po dist.apple2/mount-and-boot.po
 	     java -jar dist.apple2/ac.jar -as dist.apple2/mount-and-boot.po mountall.system sys <mountall.system
-	     cp dist.apple2/mount-and-boot.po ../../fujinet-platformio/data/webui/device_specific/BUILD_APPLE/mount-and-boot.po
+	     cp dist.apple2/mount-and-boot.po ../../fujinet-firmware/data/webui/device_specific/BUILD_APPLE/mount-and-boot.po
 
 clean:
 	$(call RMFILES,$(OBJECTS))
