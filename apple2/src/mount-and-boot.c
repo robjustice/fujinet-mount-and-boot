@@ -68,6 +68,10 @@ unsigned char wifi_status(void)
 void mount_all(void)
 {
   cputs("MOUNTING ALL DEVICES\r\n");
+  
+  sp_payload[0] = 0; // first two bytes are control list length, must be set to zero if nothing in the list
+  sp_payload[1] = 0;
+  
   sp_control(fuji,FUJICMD_MOUNT_ALL);
 }
 
@@ -90,17 +94,24 @@ bool waitkey(void)
     {
       c = kbhit();
       
-      if (c)
-	break;
+      if (c) 
+      {
+	      c = cgetc();
+        return c;
+      }
       else
-	timer--;
-    }
+      {
+        timer--;
+      }
+	  }
 
   return c;
 }
 
 void main(void)
 {
+  char c;
+
   clrscr();
 
   sp_init();
@@ -108,18 +119,20 @@ void main(void)
 
   if (wifi_status() != WIFI_CONNECTED) // WIFI not connected.
     {
-      cputs("WIFI NOT CONNECTED.\r\nBOOTING CONFIG...\r\n");
+      cputs("WIFI NOT CONNECTED.\r\n\r\nBOOTING CONFIG...\r\n");
       mount_config();
     }
   else                                 // WIFI connected
     {    
-      cputs("PRESS ANY KEY TO GO TO CONFIG\r\n");
-      cputs("OR WAIT TO MOUNT AND BOOT...\r\n");
+      cputs("PRESS SPACE OR WAIT TO MOUNT AND BOOT\r\n\r\n");
+      cputs("    ANY OTHER KEY TO GO TO CONFIG\r\n\r\n");
       
-      if (waitkey())
-	mount_config();
+      c = waitkey();
+
+      if (c == ' ' || !c)
+	      mount_all();
       else
-	mount_all();
+	      mount_config();
     }
   
   boot();
