@@ -20,7 +20,7 @@
 
 #define WIFI_CONNECTED         0x03
 
-unsigned long timer = 32768UL;
+unsigned long timer = 10240UL;
 unsigned char fuji;
 
 void boot(void)
@@ -103,6 +103,8 @@ bool waitkey(void)
       {
         timer--;
       }
+      gotoxy(17, 5);
+      cputc(timer/2048+0x30+1);
 	  }
 
   return c;
@@ -117,23 +119,22 @@ void main(void)
   sp_init();
   fuji = sp_find_fuji();
 
-  if (wifi_status() != WIFI_CONNECTED) // WIFI not connected.
-    {
-      cputs("WIFI NOT CONNECTED.\r\n\r\nBOOTING CONFIG...\r\n");
-      mount_config();
-    }
-  else                                 // WIFI connected
-    {    
-      cputs("PRESS SPACE OR WAIT TO MOUNT AND BOOT\r\n\r\n");
-      cputs("    ANY OTHER KEY TO GO TO CONFIG\r\n\r\n");
-      
-      c = waitkey();
-
-      if (c == ' ' || !c)
-	      mount_all();
-      else
-	      mount_config();
-    }
+  cputs("PRESS SPACE OR WAIT TO MOUNT AND BOOT\r\n\r\n");
+  cputs("    ANY OTHER KEY TO GO TO CONFIG\r\n\r\n");
   
+  c = waitkey();
+  
+  gotoxy(0, 7);
+
+  if (!c && (wifi_status() != WIFI_CONNECTED)) // WIFI not connected.
+  {
+    cputs("WIFI NOT CONNECTED.\r\n\r\nBOOTING CONFIG...\r\n");
+    mount_config();
+  }
+  else if (c == ' ' || !c)
+    mount_all();
+  else
+    mount_config();
+
   boot();
 }
